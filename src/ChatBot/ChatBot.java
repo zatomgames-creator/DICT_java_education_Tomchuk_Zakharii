@@ -8,6 +8,7 @@ public class ChatBot {
         greet();
         askName(input);
         guessAge(input);
+        count(input);
     }
 
     private static void greet() {
@@ -29,5 +30,13 @@ public class ChatBot {
         int remainder7 = input.nextInt();
         int age = (remainder3 * 70 + remainder5 * 21 + remainder7 * 15) % 105;
         System.out.println("Your age is " + age + "; that's a good time to start programming!");
+    }
+
+    private static void count(Scanner input) {
+        System.out.println("Now I will prove to you that I can count to any number you want!");
+        int limit = input.nextInt();
+        for (long i = 0; i <= limit; i++) {
+            System.out.println(i + "!");
+        }
     }
 }
