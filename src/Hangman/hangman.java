@@ -15,7 +15,8 @@ public class hangman {
         System.out.println("HANGMAN");
         Scanner input = new Scanner(System.in);
         String word = chooseWord();
-        System.out.print("Guess the word: ");
+        String hint = word.substring(0, 2) + "-".repeat(word.length() - 2);
+        System.out.print("Guess the word " + hint + ": ");
         System.out.println(word.equals(input.nextLine()) ? "You survived!" : "You lost!");
     }
 }
