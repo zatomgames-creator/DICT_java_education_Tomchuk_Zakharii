@@ -9,6 +9,7 @@ public class ChatBot {
         askName(input);
         guessAge(input);
         count(input);
+        quiz(input);
     }
 
     private static void greet() {
@@ -38,5 +39,18 @@ public class ChatBot {
         for (long i = 0; i <= limit; i++) {
             System.out.println(i + "!");
         }
+    }
+
+    private static void quiz(Scanner input) {
+        System.out.println("Which Java type stores true or false?");
+        System.out.println("1. int");
+        System.out.println("2. boolean");
+        System.out.println("3. char");
+        System.out.println("4. double");
+        while (!input.next().equals("2")) {
+            System.out.println("Incorrect. Please, try again.");
+        }
+        System.out.println("Correct! Congratulations!");
+        System.out.println("Goodbye, have a nice day!");
     }
 }
