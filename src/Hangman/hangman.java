@@ -14,9 +14,30 @@ public class hangman {
     public static void main(String[] args) {
         System.out.println("HANGMAN");
         Scanner input = new Scanner(System.in);
-        String word = chooseWord();
-        String hint = word.substring(0, 2) + "-".repeat(word.length() - 2);
-        System.out.print("Guess the word " + hint + ": ");
-        System.out.println(word.equals(input.nextLine()) ? "You survived!" : "You lost!");
+        play(input, chooseWord());
+    }
+
+    static boolean play(Scanner input, String word) {
+        StringBuilder mask = new StringBuilder("-".repeat(word.length()));
+        int attempts = 8;
+        while (attempts > 0) {
+            System.out.println("\n" + mask);
+            System.out.print("Input a letter: ");
+            if (!input.hasNextLine()) return false;
+            String line = input.nextLine();
+            if (line.isEmpty()) continue;
+            char letter = line.charAt(0);
+            attempts--;
+            if (word.indexOf(letter) < 0) {
+                System.out.println("That letter doesn't appear in the word");
+                continue;
+            }
+            for (int j = 0; j < word.length(); j++) {
+                if (word.charAt(j) == letter) mask.setCharAt(j, letter);
+            }
+        }
+        System.out.println("Thanks for playing!");
+        System.out.println("We'll see how well you did in the next stage");
+        return mask.indexOf("-") < 0;
     }
 }
