@@ -16,7 +16,21 @@ public class hangman {
     public static void main(String[] args) {
         System.out.println("HANGMAN");
         Scanner input = new Scanner(System.in);
-        play(input, chooseWord());
+        int wins = 0;
+        int losses = 0;
+        while (true) {
+            System.out.print("Type \"play\" to play the game, \"exit\" to quit: ");
+            if (!input.hasNextLine()) return;
+            String command = input.nextLine();
+            if (command.equals("exit")) return;
+            if (command.equals("play")) {
+                if (play(input, chooseWord())) {
+                    wins++;
+                } else {
+                    losses++;
+                }
+            }
+        }
     }
 
     static boolean play(Scanner input, String word) {
