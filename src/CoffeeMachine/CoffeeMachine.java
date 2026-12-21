@@ -63,6 +63,7 @@ public class CoffeeMachine {
             return;
         }
         stock.dispense(recipe);
+        System.out.println("I have enough resources, making you a coffee!");
     }
 
     private void fill(Scanner input) {
@@ -79,16 +80,20 @@ public class CoffeeMachine {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         CoffeeMachine machine = new CoffeeMachine();
-        machine.stock.remaining();
-        System.out.println("Write action (buy, fill, take):");
-        switch (input.nextLine()) {
-            case "buy" -> {
-                System.out.println("What do you want to buy? 1 - espresso, 2 - latte, 3 - cappuccino:");
-                machine.buy(input.nextLine());
+        while (true) {
+            System.out.println("Write action (buy, fill, take, remaining, exit):");
+            if (!input.hasNextLine()) return;
+            switch (input.nextLine()) {
+                case "buy" -> {
+                    System.out.println("What do you want to buy? 1 - espresso, 2 - latte, 3 - cappuccino, back – to main menu:");
+                    String choice = input.nextLine();
+                    if (!choice.equals("back")) machine.buy(choice);
+                }
+                case "fill" -> machine.fill(input);
+                case "take" -> machine.stock.take();
+                case "remaining" -> machine.stock.remaining();
+                case "exit" -> { return; }
             }
-            case "fill" -> machine.fill(input);
-            case "take" -> machine.stock.take();
         }
-        machine.stock.remaining();
     }
 }
