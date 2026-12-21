@@ -3,23 +3,92 @@ package CoffeeMachine;
 import java.util.Scanner;
 
 public class CoffeeMachine {
-    public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-        System.out.println("Write how many ml of water the coffee machine has:");
-        int water = input.nextInt();
-        System.out.println("Write how many ml of milk the coffee machine has:");
-        int milk = input.nextInt();
-        System.out.println("Write how many grams of coffee beans the coffee machine has:");
-        int beans = input.nextInt();
-        System.out.println("Write how many cups of coffee you will need:");
-        int cups = input.nextInt();
-        int capacity = Math.min(water / 200, Math.min(milk / 50, beans / 15));
-        if (capacity < cups) {
-            System.out.println("No, I can make only " + capacity + " cups of coffee");
-        } else {
-            String extra = capacity == cups ? "" : " (and even " + (capacity - cups) + " more than that)";
-            System.out.println("Yes, I can make that amount of coffee" + extra);
+    private record Recipe(int water, int milk, int beans, int price) {}
+
+    private static final Recipe ESPRESSO = new Recipe(250, 0, 16, 4);
+    private static final Recipe LATTE = new Recipe(350, 75, 20, 7);
+    private static final Recipe CAPPUCCINO = new Recipe(200, 100, 12, 6);
+
+    private static class Stock {
+        private int water = 400;
+        private int milk = 540;
+        private int beans = 120;
+        private int cups = 9;
+        private int money = 550;
+
+        String shortage(Recipe recipe) {
+            if (water < recipe.water()) return "water";
+            if (milk < recipe.milk()) return "milk";
+            if (beans < recipe.beans()) return "coffee beans";
+            if (cups == 0) return "disposable cups";
+            return null;
+        }
+
+        void dispense(Recipe recipe) {
+            water -= recipe.water();
+            milk -= recipe.milk();
+            beans -= recipe.beans();
+            cups--;
+            money += recipe.price();
+        }
+
+        void remaining() {
+            System.out.println("The coffee machine has:");
+            System.out.println(water + " of water");
+            System.out.println(milk + " of milk");
+            System.out.println(beans + " of coffee beans");
+            System.out.println(cups + " of disposable cups");
+            System.out.println(money + " of money");
+        }
+
+        void take() {
+            System.out.println("I gave you " + money);
+            money = 0;
         }
     }
-}
 
+    private final Stock stock = new Stock();
+
+    private void buy(String choice) {
+        Recipe recipe = switch (choice) {
+            case "1" -> ESPRESSO;
+            case "2" -> LATTE;
+            case "3" -> CAPPUCCINO;
+            default -> null;
+        };
+        if (recipe == null) return;
+        String missing = stock.shortage(recipe);
+        if (missing != null) {
+            System.out.println("Sorry, not enough " + missing + "!");
+            return;
+        }
+        stock.dispense(recipe);
+    }
+
+    private void fill(Scanner input) {
+        System.out.println("Write how many ml of water do you want to add:");
+        stock.water += Integer.parseInt(input.nextLine());
+        System.out.println("Write how many ml of milk do you want to add:");
+        stock.milk += Integer.parseInt(input.nextLine());
+        System.out.println("Write how many grams of coffee beans do you want to add:");
+        stock.beans += Integer.parseInt(input.nextLine());
+        System.out.println("Write how many disposable cups of coffee do you want to add:");
+        stock.cups += Integer.parseInt(input.nextLine());
+    }
+
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        CoffeeMachine machine = new CoffeeMachine();
+        machine.stock.remaining();
+        System.out.println("Write action (buy, fill, take):");
+        switch (input.nextLine()) {
+            case "buy" -> {
+                System.out.println("What do you want to buy? 1 - espresso, 2 - latte, 3 - cappuccino:");
+                machine.buy(input.nextLine());
+            }
+            case "fill" -> machine.fill(input);
+            case "take" -> machine.stock.take();
+        }
+        machine.stock.remaining();
+    }
+}
