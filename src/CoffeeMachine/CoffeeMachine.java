@@ -66,34 +66,85 @@ public class CoffeeMachine {
         System.out.println("I have enough resources, making you a coffee!");
     }
 
-    private void fill(Scanner input) {
-        System.out.println("Write how many ml of water do you want to add:");
-        stock.water += Integer.parseInt(input.nextLine());
-        System.out.println("Write how many ml of milk do you want to add:");
-        stock.milk += Integer.parseInt(input.nextLine());
-        System.out.println("Write how many grams of coffee beans do you want to add:");
-        stock.beans += Integer.parseInt(input.nextLine());
-        System.out.println("Write how many disposable cups of coffee do you want to add:");
-        stock.cups += Integer.parseInt(input.nextLine());
+    private enum State {
+        ACTION("Write action (buy, fill, take, remaining, exit):"),
+        DRINK("What do you want to buy? 1 - espresso, 2 - latte, 3 - cappuccino, back – to main menu:"),
+        WATER("Write how many ml of water do you want to add:"),
+        MILK("Write how many ml of milk do you want to add:"),
+        BEANS("Write how many grams of coffee beans do you want to add:"),
+        CUPS("Write how many disposable cups of coffee do you want to add:"),
+        OFF("");
+
+        private final String prompt;
+
+        State(String prompt) {
+            this.prompt = prompt;
+        }
+    }
+
+    private State state = State.ACTION;
+
+    public void accept(String line) {
+        String value = line.trim();
+        switch (state) {
+            case ACTION -> {
+                switch (value) {
+                    case "buy" -> state = State.DRINK;
+                    case "fill" -> state = State.WATER;
+                    case "take" -> stock.take();
+                    case "remaining" -> stock.remaining();
+                    case "exit" -> state = State.OFF;
+                    default -> System.out.println("Unknown action.");
+                }
+            }
+            case DRINK -> {
+                if (value.equals("back")) {
+                    state = State.ACTION;
+                } else if (value.matches("[123]")) {
+                    buy(value);
+                    state = State.ACTION;
+                }
+            }
+            case WATER, MILK, BEANS, CUPS -> fill(value);
+            case OFF -> { }
+        }
+    }
+
+    private void fill(String value) {
+        try {
+            int amount = Integer.parseInt(value);
+            if (amount < 0) throw new NumberFormatException();
+            switch (state) {
+                case WATER -> {
+                    stock.water = Math.addExact(stock.water, amount);
+                    state = State.MILK;
+                }
+                case MILK -> {
+                    stock.milk = Math.addExact(stock.milk, amount);
+                    state = State.BEANS;
+                }
+                case BEANS -> {
+                    stock.beans = Math.addExact(stock.beans, amount);
+                    state = State.CUPS;
+                }
+                case CUPS -> {
+                    stock.cups = Math.addExact(stock.cups, amount);
+                    state = State.ACTION;
+                }
+                default -> throw new IllegalStateException();
+            }
+        } catch (NumberFormatException | ArithmeticException e) {
+            System.out.println("Enter a valid non-negative whole number.");
+        }
     }
 
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         CoffeeMachine machine = new CoffeeMachine();
-        while (true) {
-            System.out.println("Write action (buy, fill, take, remaining, exit):");
-            if (!input.hasNextLine()) return;
-            switch (input.nextLine()) {
-                case "buy" -> {
-                    System.out.println("What do you want to buy? 1 - espresso, 2 - latte, 3 - cappuccino, back – to main menu:");
-                    String choice = input.nextLine();
-                    if (!choice.equals("back")) machine.buy(choice);
-                }
-                case "fill" -> machine.fill(input);
-                case "take" -> machine.stock.take();
-                case "remaining" -> machine.stock.remaining();
-                case "exit" -> { return; }
-            }
+        while (machine.state != State.OFF) {
+            System.out.println(machine.state.prompt);
+            if (!input.hasNextLine()) break;
+            machine.accept(input.nextLine());
         }
     }
 }
